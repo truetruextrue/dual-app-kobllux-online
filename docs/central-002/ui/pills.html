@@ -1,0 +1,460 @@
+<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'; object-src 'none'; script-src 'none'; connect-src 'none'"><title>Pills v2 · geometria 3–6–9</title><style>
+/* ═══ BASE TOKENS ═══════════════════════════════════════════ */
+:root {
+  --cyan:#00f5ff; --magenta:#ff00ff; --gold:#ffd700;
+  --void:#02020a; --abyss:#060615; --deep:#0a0a20;
+  --panel:#0d0d1a; --panel-solid:#0b0b18;
+  --input-bg:rgba(255,255,255,.06);
+  --button-bg:rgba(255,255,255,.08);
+  --button-bg-hover:rgba(255,255,255,.14);
+  --border:rgba(255,255,255,.10);
+  --text:#eaf6ff; --muted:#8a8a95;
+  --kob-voice-primary:#6B44AD; --kob-voice-secondary:#00f5ff;
+  --active-glow:rgba(107,68,173,.4);
+  --safe-top:env(safe-area-inset-top,0px);
+  --safe-bottom:env(safe-area-inset-bottom,0px);
+  --hd-h:52px; --sb-h:52px;
+  --z-reader:8000; --z-slides:8500; --z-sw:800; --z-toast:9999;
+  --transition:0.22s ease;
+  --radius:14px;
+  /* arch colors */
+  --KBLX_A:#3b82f6;--KBLX_B:#00f5ff;--KBLX_C:#ec4899;--KBLX_D:#ff4bff;
+  --KBLX_E:#f59e0b;--KBLX_F:#c9a84c;--KBLX_G:#10b981;--KBLX_H:#94a3b8;
+  --KBLX_I:#00e5ff;--KBLX_J:#8b5cf6;--KBLX_K:#34d399;--KBLX_L:#fbbf24;
+  --KBLX_M:#ef4444;--KBLX_N:#06b6d4;--KBLX_O:#a855f7;--KBLX_P:#818cf8;
+  --KBLX_Q:#ffd700;--KBLX_R:#6B44AD;
+}
+html[data-theme="light"] {
+  --void:#f4f6fb;--abyss:#eef0f7;--deep:#e8ecf5;--panel:#fff;--panel-solid:#f9fafc;
+  --input-bg:rgba(0,0,0,.04);--button-bg:rgba(0,0,0,.06);--button-bg-hover:rgba(0,0,0,.12);
+  --border:rgba(0,0,0,.12);--text:#1a1a2e;--muted:#6b7280;
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;width:100%;background:var(--void);color:var(--text);font-family:"Inter",system-ui,sans-serif;font-size:14px;overflow:hidden}
+button{cursor:pointer;border:none;background:none;color:inherit;font:inherit}
+input,select,textarea{font:inherit;color:inherit;background:transparent;border:none;outline:none}
+::-webkit-scrollbar{width:4px;height:4px}
+::-webkit-scrollbar-thumb{background:rgba(255,255,255,.18);border-radius:2px}
+
+/* ═══ HEADER ════════════════════════════════════════════════ */
+#hdr {
+  position:fixed;top:var(--safe-top);left:0;right:0;height:var(--hd-h);z-index:900;
+  display:flex;align-items:center;gap:8px;padding:0 12px;
+  background:rgba(6,6,20,.94);backdrop-filter:blur(20px) saturate(180%);
+  -webkit-backdrop-filter:blur(20px) saturate(180%);
+  border-bottom:1px solid var(--border);
+}
+#hdrOrb {
+  width:34px;height:34px;border-radius:50%;flex-shrink:0;font-size:17px;
+  display:grid;place-items:center;
+  background:color-mix(in srgb,var(--kob-voice-primary) 30%,transparent);
+  border:1.5px solid var(--kob-voice-primary);transition:background .2s;
+}
+#hdrOrb.speaking{animation:orbPulse 1s infinite}
+@keyframes orbPulse{0%,100%{box-shadow:0 0 0 0 var(--active-glow)}50%{box-shadow:0 0 0 8px transparent}}
+#pillTitle{flex:1;font-size:13px;font-weight:800;letter-spacing:.04em;color:var(--kob-voice-primary);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.hdr-btn{height:30px;padding:0 10px;border-radius:8px;font-size:11px;font-weight:700;background:var(--button-bg);border:1px solid var(--border);color:var(--text);transition:background .15s;white-space:nowrap}
+.hdr-btn:hover{background:var(--button-bg-hover)}
+.hdr-btn.music{color:var(--cyan);border-color:color-mix(in srgb,var(--cyan) 40%,transparent);background:color-mix(in srgb,var(--cyan) 10%,transparent)}
+.hdr-btn.music.playing{background:color-mix(in srgb,var(--cyan) 25%,transparent)}
+#archPill{padding:0 9px;height:24px;border-radius:12px;font-size:10px;font-weight:800;letter-spacing:.05em;background:color-mix(in srgb,var(--kob-voice-primary) 20%,transparent);border:1px solid var(--kob-voice-primary);color:var(--kob-voice-primary)}
+
+/* ═══ BODY ══════════════════════════════════════════════════ */
+#mainScroll{
+  position:fixed;
+  top:calc(var(--safe-top) + var(--hd-h));
+  bottom:calc(var(--safe-bottom) + var(--sb-h));
+  left:0;right:0;overflow-y:auto;overflow-x:hidden;
+  -webkit-overflow-scrolling:touch;
+}
+
+/* ═══ PILLS SECTION ═════════════════════════════════════════ */
+.section{border-bottom:1px solid var(--border)}
+.section-head{display:flex;align-items:center;gap:10px;padding:12px 14px;cursor:pointer;list-style:none;user-select:none;background:rgba(255,255,255,.02)}
+.section-head:hover{background:rgba(255,255,255,.05)}
+.section-num{font-size:10px;font-weight:900;color:var(--muted);letter-spacing:.08em;flex-shrink:0}
+.section-title{font-size:13px;font-weight:700}
+.section-sub{font-size:11px;color:var(--muted)}
+.ws-chevron{margin-left:auto;font-size:14px;color:var(--muted);transition:transform .25s}
+details[open] .ws-chevron{transform:rotate(180deg)}
+#pillsSection,#reader,#nbToast{--button-bg-hover:rgba(255,255,255,.14);--red:#ff6b6b;--glow:rgba(255,255,255,.25)}
+#filterBar{display:flex;gap:5px;overflow-x:auto;scrollbar-width:none;padding:0 14px 8px}
+#filterBar::-webkit-scrollbar{display:none}
+.tab-pill{padding:6px 11px;border-radius:10px;border:1px solid var(--border);background:var(--button-bg);color:var(--muted);cursor:pointer;font:600 10px/1 inherit;white-space:nowrap;transition:.15s}
+.tab-pill.on{color:#fff;background:linear-gradient(135deg,var(--cyan),#7b61ff);border-color:transparent}
+#q{width:calc(100% - 28px);margin:0 14px;padding:11px 14px;border:1px solid var(--border);border-radius:14px;background:var(--input-bg);color:var(--text);font:inherit;font-size:13px}
+#q:focus{border-color:var(--cyan);box-shadow:0 0 0 3px color-mix(in srgb,var(--cyan) 20%,transparent)}
+/* ═══ PILL CARD — cápsula estilo PillCard base ══════════════ */
+#stage{
+  position:relative; height:460px; perspective:1200px;
+  margin:10px 14px; overflow:hidden; touch-action:pan-y;
+  display:flex; align-items:center; justify-content:center;
+}
+#stage.dragging{cursor:grabbing}
+
+/* card = cápsula pílula */
+#pillsSection .card{
+  position:absolute; top:50%; left:50%;
+  /* dimensões da cápsula */
+  width:180px; height:339px;
+  border-radius:350px;
+  /* material base — gradiente por --c */
+  background:linear-gradient(
+    160deg,
+    color-mix(in srgb,var(--c,#6B44AD) 55%,#1a0a3a) 0%,
+    color-mix(in srgb,var(--c,#6B44AD) 25%,#07070F) 50%,
+    color-mix(in srgb,#00F5FF 10%,#07070F) 100%
+  );
+  /* sombras inset exatas do PillCard + glow exterior */
+  box-shadow:
+    rgba(0,0,0,.17) 0 -23px 25px 0 inset,
+    rgba(0,0,0,.15) 0 -36px 30px 0 inset,
+    rgba(0,0,0,.10) 0 -79px 40px 0 inset,
+    rgba(0,0,0,.06) 0  2px  1px,
+    rgba(0,0,0,.09) 0  4px  2px,
+    rgba(0,0,0,.09) 0  8px  4px,
+    rgba(0,0,0,.09) 0 16px  8px,
+    rgba(0,0,0,.09) 0 32px 16px,
+    0 0 50px color-mix(in srgb,var(--c,#6B44AD) 28%,transparent),
+    0 0 100px color-mix(in srgb,var(--c,#6B44AD) 10%,transparent);
+  transform-origin:center;
+  transition:transform .3s cubic-bezier(.16,1,.3,1),opacity .28s,box-shadow .3s;
+  cursor:pointer; overflow:hidden;
+  display:flex; flex-direction:column;
+}
+html[data-theme="light"] #pillsSection .card{
+  background:linear-gradient(160deg,
+    color-mix(in srgb,var(--c,#6B44AD) 40%,#fff) 0%,
+    color-mix(in srgb,var(--c,#6B44AD) 15%,#f4f4ff) 100%);
+}
+#pillsSection .card:hover{
+  box-shadow:
+    rgba(0,0,0,.17) 0 -23px 25px 0 inset,
+    rgba(0,0,0,.15) 0 -36px 30px 0 inset,
+    rgba(0,0,0,.10) 0 -79px 40px 0 inset,
+    rgba(0,0,0,.06) 0  2px  1px,
+    rgba(0,0,0,.09) 0  4px  2px,
+    rgba(0,0,0,.09) 0  8px  4px,
+    rgba(0,0,0,.09) 0 16px  8px,
+    rgba(0,0,0,.09) 0 32px 16px,
+    0 0 70px color-mix(in srgb,var(--c,#6B44AD) 50%,transparent),
+    0 0 140px color-mix(in srgb,var(--c,#6B44AD) 20%,transparent);
+}
+
+/* specular highlight (reflexo da cápsula) */
+#pillsSection .card::before{
+  content:'';
+  position:absolute; top:-40%; left:-30%;
+  width:160%; height:75%;
+  background:linear-gradient(135deg,rgba(255,255,255,.18) 0%,rgba(255,255,255,.04) 40%,transparent 60%);
+  border-radius:50%; pointer-events:none;
+  animation:specular 4s ease-in-out infinite alternate;
+}
+@keyframes specular{
+  0%  {transform:translateX(-10%) rotate(-4deg);opacity:.7}
+  100%{transform:translateX(10%) rotate(3deg);opacity:1}
+}
+
+/* thumb = topo da cápsula com glyph */
+#pillsSection .card .thumb{
+  height:160px;
+  display:grid; place-items:center; position:relative; flex-shrink:0;
+}
+#pillsSection .card .thumb-img{position:absolute;inset:0;background-size:cover;background-position:center;opacity:0;transition:opacity .3s;border-radius:350px 350px 0 0}
+#pillsSection .card .thumb-img.on{opacity:1}
+#pillsSection .card .glyph{
+  font-size:40px; font-weight:900;
+  color:rgba(255,255,255,.25);
+  text-shadow:0 0 30px var(--glow,rgba(255,255,255,.2));
+  position:relative; z-index:1;
+}
+
+/* card body — parte inferior da cápsula */
+#pillsSection .card .card-body{
+  padding:0 18px 20px; display:flex; flex-direction:column; gap:4px; flex:1; overflow:hidden;
+}
+#pillsSection .card .badge{
+  font-size:8px; font-weight:800; letter-spacing:.12em; text-transform:uppercase;
+  color:rgba(255,255,255,.55); align-self:flex-start;
+  border:1px solid rgba(255,255,255,.18); border-radius:999px; padding:2px 8px;
+  margin-bottom:2px;
+}
+#pillsSection .card h3{
+  font-size:13px; font-weight:800; margin:0;
+  overflow:hidden; text-overflow:ellipsis; white-space:nowrap;
+  color:rgba(255,255,255,.92); line-height:1.2;
+}
+#pillsSection .card .snippet{
+  font-size:10px; color:rgba(255,255,255,.4); line-height:1.45; flex:1; overflow:hidden;
+  display:-webkit-box; -webkit-line-clamp:3; -webkit-box-orient:vertical;
+}
+#pillsSection .card .card-foot{
+  display:flex; justify-content:space-between; font-size:9px;
+  color:rgba(255,255,255,.25); padding-top:6px;
+  border-top:1px solid rgba(255,255,255,.08); margin-top:4px;
+}
+html[data-theme="light"] #pillsSection .card .badge,
+html[data-theme="light"] #pillsSection .card h3,
+html[data-theme="light"] #pillsSection .card .snippet,
+html[data-theme="light"] #pillsSection .card .card-foot{color:rgba(0,0,0,.7);}
+
+/* del button */
+#pillsSection .card .del{
+  position:absolute; top:10px; right:10px;
+  width:26px; height:26px; border-radius:8px;
+  border:1px solid rgba(255,255,255,.12);
+  background:rgba(0,0,0,.35); color:rgba(255,100,100,.8);
+  cursor:pointer; font-weight:700; z-index:3;
+  display:grid; place-items:center; font-size:12px;
+  transition:.15s;
+}
+#pillsSection .card .del:hover{background:rgba(239,68,68,.3);color:#ff6b6b}
+
+/* card actions — fora da cápsula, embaixo */
+.card-acts{
+  display:flex; gap:5px; flex-wrap:wrap;
+  padding:4px 18px 0;
+}
+.card-acts button{
+  height:24px; padding:0 8px; border-radius:999px; font-size:10px; font-weight:700;
+  background:rgba(255,255,255,.12); border:1px solid rgba(255,255,255,.18); color:rgba(255,255,255,.75);
+  cursor:pointer; transition:.15s; letter-spacing:.02em;
+}
+.card-acts button:hover{background:rgba(255,255,255,.22);color:#fff;border-color:rgba(255,255,255,.35)}
+html[data-theme="light"] .card-acts button{background:rgba(0,0,0,.08);border-color:rgba(0,0,0,.15);color:rgba(0,0,0,.7)}
+html[data-theme="light"] .card-acts button:hover{background:rgba(0,0,0,.15);color:#000}
+#dots{display:flex;justify-content:center;gap:5px;margin:6px 14px}
+.dot{width:6px;height:6px;border-radius:50%;background:var(--border);cursor:pointer;transition:.2s}
+.dot.on{background:var(--cyan);width:16px;border-radius:3px}
+#empty{padding:40px 20px;text-align:center;color:var(--muted);font-size:12px;display:none}
+#empty.on{display:block}
+#navDock{display:flex;justify-content:center;gap:8px;margin:4px 0}
+#navDock button{width:44px;height:44px;border-radius:50%;border:1px solid var(--border);background:var(--button-bg);color:var(--text);cursor:pointer;font-size:18px;transition:.15s}
+#navDock button:hover{background:var(--button-bg-hover)}
+#docPillsBar{display:none;gap:6px;flex-wrap:wrap;padding:8px 14px;border:1px solid var(--border);border-radius:14px;background:var(--panel);margin:0 14px}
+#pillsSection .doc-pill{display:inline-flex;align-items:center;gap:6px;padding:6px 10px;border-radius:12px;border:1px solid var(--border);background:var(--button-bg);cursor:pointer;font-size:10.5px;transition:.15s}
+#pillsSection .doc-pill:hover{background:var(--button-bg-hover)}
+#pillsSection .doc-pill.is-seed{border-color:var(--gold);box-shadow:0 0 12px color-mix(in srgb,var(--gold) 35%,transparent)}
+#pillsSection .doc-pill .dp-acts{display:flex;gap:3px;opacity:.6}
+#pillsSection .doc-pill:hover .dp-acts{opacity:1}
+#pillsSection .doc-pill .dp-acts button{border:0;background:transparent;color:inherit;cursor:pointer;font-size:11px;padding:2px}
+#pillsSection .dp-empty{color:var(--muted);font-size:11px;font-style:italic}
+#nebulaToolbar{display:flex;flex-wrap:wrap;gap:6px;padding:10px 14px}
+#pillsSection .pill{padding:8px 12px;border-radius:12px;border:1px solid var(--border);background:var(--button-bg);color:var(--text);cursor:pointer;font:600 11px/1.2 inherit;letter-spacing:.3px;transition:.15s}
+#pillsSection .pill.sm{font-size:10.5px;padding:7px 10px}
+#pillsSection .pill:hover{border-color:var(--cyan);background:color-mix(in srgb,var(--cyan) 8%,var(--button-bg))}
+
+/* ═══ READER PANEL ══════════════════════════════════════════ */
+#reader{position:fixed;inset:0;display:none;align-items:center;justify-content:center;padding:12px;background:rgba(0,0,0,.62);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);z-index:var(--z-reader)}
+#reader.on{display:flex}
+#reader .nbr-panel{width:min(820px,100%);max-height:88dvh;background:var(--panel-solid);border:1px solid var(--border);border-radius:20px;display:flex;flex-direction:column;overflow:hidden}
+#reader .nbr-head{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px 16px;border-bottom:1px solid var(--border)}
+#reader .nbr-head h2{font-size:14px;font-weight:700;margin:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--text)}
+#reader .nbr-head .head-acts{display:flex;gap:6px;align-items:center;flex-shrink:0}
+#reader .nbr-actions{display:flex;flex-wrap:wrap;gap:6px;padding:10px 16px;border-bottom:1px solid var(--border);background:var(--input-bg)}
+#reader .nbr-actions button{padding:6px 10px;border-radius:10px;border:1px solid var(--border);background:var(--button-bg);color:var(--text);cursor:pointer;font:600 10.5px/1 inherit;transition:.15s}
+#reader .nbr-actions button:hover{background:var(--button-bg-hover);border-color:var(--cyan)}
+#reader .nbr-body{flex:1;overflow-y:auto;padding:18px 20px;-webkit-overflow-scrolling:touch;scrollbar-width:thin}
+#readerBody iframe.html-frame{width:100%;height:72vh;border:0;border-radius:12px;background:#fff}
+/* return line button */
+#rReturn{background:color-mix(in srgb,var(--kob-voice-primary) 25%,transparent)!important;color:var(--kob-voice-primary)!important;border-color:var(--kob-voice-primary)!important;font-weight:800!important}
+#rSoneto{background:color-mix(in srgb,var(--cyan) 15%,transparent)!important;color:var(--cyan)!important;border-color:color-mix(in srgb,var(--cyan) 40%,transparent)!important}
+#rSoneto.playing{background:color-mix(in srgb,var(--cyan) 30%,transparent)!important}
+
+/* ═══ SESSION WINDOW ════════════════════════════════════════ */
+.session-window{background:rgba(10,14,26,.88);backdrop-filter:blur(20px) saturate(160%);-webkit-backdrop-filter:blur(20px) saturate(160%);border:1px solid var(--border);border-radius:var(--radius);margin:10px 14px;overflow:hidden;position:relative;min-height:120px;display:flex;flex-direction:column}
+.session-window.maximized{position:fixed;inset:calc(var(--safe-top) + var(--hd-h)) 0 calc(var(--safe-bottom) + var(--sb-h)) 0;margin:0;border-radius:0;z-index:calc(var(--z-sw)+10)}
+.win-hdr{display:flex;align-items:center;gap:8px;padding:8px 10px;border-bottom:1px solid var(--border);background:rgba(0,0,0,.2);flex-shrink:0}
+.win-title{font-size:12px;font-weight:700;flex:1;color:var(--kob-voice-primary);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.win-btn{width:24px;height:24px;border-radius:6px;font-size:11px;font-weight:700;background:rgba(255,255,255,.08);border:1px solid var(--border);display:flex;align-items:center;justify-content:center;color:var(--text);cursor:pointer;flex-shrink:0}
+.win-btn:hover{background:rgba(255,255,255,.18)}
+.win-btn.close:hover{background:rgba(239,68,68,.3);color:#ef4444}
+.session-iframe{width:100%;height:70vh;border:0;display:block}
+
+/* ═══ SLIDES MODE ═══════════════════════════════════════════ */
+#slidesOverlay{position:fixed;inset:0;z-index:var(--z-slides);background:#000;display:none;flex-direction:column;overflow:hidden}
+#slidesOverlay.on{display:flex}
+#slidesTop{display:flex;align-items:center;gap:8px;padding:10px 16px;background:rgba(0,0,0,.7);border-bottom:1px solid rgba(255,255,255,.1);flex-shrink:0}
+#slidesTitle{flex:1;font-size:14px;font-weight:800;color:var(--kob-voice-primary);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#slidesCounter{font-size:11px;color:var(--muted);white-space:nowrap}
+#slidesBody{flex:1;overflow:hidden;position:relative}
+.slide-frame{position:absolute;inset:0;display:flex;align-items:flex-start;justify-content:center;padding:28px 24px;overflow-y:auto}
+.slide-content{max-width:860px;width:100%;font-size:clamp(15px,2vw,18px);line-height:1.75;color:#e8eef9}
+.slide-content h1{font-size:clamp(26px,4vw,46px);font-weight:900;color:var(--kob-voice-primary);margin-bottom:18px;line-height:1.2}
+.slide-content h2{font-size:clamp(20px,3vw,32px);font-weight:800;color:var(--kob-voice-primary);margin:22px 0 10px}
+.slide-content h3{font-size:clamp(16px,2.2vw,22px);font-weight:700;color:var(--kob-voice-secondary);margin:18px 0 8px}
+.slide-content p{margin-bottom:14px}
+.slide-content blockquote{border-left:4px solid var(--kob-voice-primary);margin:16px 0;padding:10px 16px;background:color-mix(in srgb,var(--kob-voice-primary) 8%,transparent);border-radius:0 10px 10px 0}
+.slide-content code{background:rgba(255,255,255,.1);padding:2px 6px;border-radius:5px;font-family:monospace}
+.slide-content pre{background:rgba(255,255,255,.07);padding:14px;border-radius:10px;overflow-x:auto;font-family:monospace;font-size:13px;margin:14px 0}
+#slidesNav{display:flex;align-items:center;justify-content:center;gap:12px;padding:12px 16px;background:rgba(0,0,0,.7);border-top:1px solid rgba(255,255,255,.1);flex-shrink:0}
+.slide-nav-btn{height:40px;min-width:80px;padding:0 16px;border-radius:10px;font-size:13px;font-weight:800;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.2);color:#fff;cursor:pointer;transition:background .15s}
+.slide-nav-btn:hover{background:rgba(255,255,255,.2)}
+.slide-nav-btn:disabled{opacity:.3;cursor:default}
+#slidesSoneto{background:color-mix(in srgb,var(--cyan) 20%,transparent)!important;color:var(--cyan)!important;border-color:color-mix(in srgb,var(--cyan) 50%,transparent)!important}
+#slidesSoneto.playing{background:color-mix(in srgb,var(--cyan) 35%,transparent)!important}
+
+/* ═══ SYMBOL BAR ════════════════════════════════════════════ */
+#symbolBar{position:fixed;bottom:var(--safe-bottom);left:0;right:0;z-index:901;display:flex;align-items:center;gap:5px;padding:6px 10px;background:rgba(6,6,20,.95);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);border-top:1px solid var(--border);min-height:var(--sb-h);overflow-x:auto;-webkit-overflow-scrolling:touch;scrollbar-width:none}
+#symbolBar::-webkit-scrollbar{display:none}
+.arch-pill{height:26px;padding:0 10px;border-radius:13px;font-size:10px;font-weight:700;background:var(--button-bg);border:1px solid var(--border);color:var(--muted);white-space:nowrap;flex-shrink:0;cursor:pointer;transition:all .2s}
+.arch-pill.active{background:color-mix(in srgb,var(--kob-voice-primary) 30%,transparent);color:var(--kob-voice-primary);border-color:var(--kob-voice-primary)}
+.sb-sep{width:1px;height:28px;background:var(--border);flex-shrink:0;margin:0 2px}
+
+/* ═══ TOAST ═════════════════════════════════════════════════ */
+#nbToast{position:fixed;left:50%;bottom:calc(var(--sb-h) + 12px + var(--safe-bottom));transform:translate(-50%,20px);z-index:var(--z-toast);padding:9px 16px;border-radius:999px;background:var(--panel-solid);border:1px solid var(--border);color:var(--text);font:600 12px system-ui,sans-serif;opacity:0;pointer-events:none;transition:.25s;white-space:nowrap}
+#nbToast.on{opacity:1;transform:translate(-50%,0)}
+
+/* ═══ MD CONTENT ════════════════════════════════════════════ */
+.md{--kl-bd:color-mix(in srgb,currentColor 16%,transparent);--kl-bg:color-mix(in srgb,currentColor 5%,transparent)}
+.md h1,.md h2,.md h3{color:var(--kob-voice-primary);margin:16px 0 8px;line-height:1.3}
+.md h1{font-size:1.6em}.md h2{font-size:1.3em}.md h3{font-size:1.1em}
+.md p{margin-bottom:12px;line-height:1.65}
+.md blockquote{border-left:3px solid var(--kob-voice-primary);margin:12px 0;padding:4px 12px;opacity:.9}
+.md code,.md pre{background:rgba(127,127,127,.15);border-radius:6px;padding:2px 5px;font-family:monospace}
+.md pre{padding:10px;overflow:auto}
+.md a{color:var(--kob-voice-primary)}
+.md img{max-width:100%}
+.pdf-loading,.pdf-wrap{padding:10px}
+.pdf-page{margin-bottom:10px}
+.pdf-page canvas{max-width:100%;height:auto;border-radius:6px}
+pre.plain{font-size:12px;line-height:1.6;white-space:pre-wrap;word-break:break-word}
+
+ .staging-label{position:fixed;z-index:2147483647;right:12px;top:12px;background:#0b1225;color:#ecf5ff;border:1px solid #4de0ff;border-radius:12px;padding:8px;font:12px system-ui;pointer-events:none}.staging-placeholder{display:inline-block;color:#4de0ff}.staging-pill{display:grid;place-content:center;max-width:220px;min-height:240px;margin:40px auto;border-radius:140px;text-align:center;padding:28px;background:radial-gradient(ellipse at top,#4a2966,#0a1228);border:1px solid #4de0ff;color:white}
+ </style></head><body><div class="staging-label">PRÉVIA VISUAL · SEM DADOS</div><section class="staging-pill"><b>Pills</b><p>Prévia sem carregar seus documentos. A cápsula original fica como referência para a camada 3–6–9.</p></section>
+
+
+<header id="hdr">
+  <div id="hdrOrb" title="Clique = próximo arquétipo">●</div>
+  <div id="pillTitle">Pills · KOBLLUX</div>
+  <div id="archPill">KOBLLUX</div>
+  <button class="hdr-btn" id="musicBtn" disabled>🎵</button>
+  <button class="hdr-btn" id="themeBtn" disabled>◐</button>
+</header>
+
+
+<div id="mainScroll">
+
+  
+  <details class="section" id="pillsSection">
+    <summary class="section-head">
+      <span class="section-num">01</span>
+      <div>
+        <div class="section-title">Pílulas · Docs</div>
+        <div class="section-sub">importe · semente 🌱 · fundir 🪞 · session window ▣ · slides ▤</div>
+      </div>
+      <span class="ws-chevron">▾</span>
+    </summary>
+    <div id="nebulaRoot" style="padding:12px 0 0">
+      <div id="filterBar">
+        <button class="tab-pill on" disabled>Todos</button>
+        <button class="tab-pill" disabled>★ Fav</button>
+        <button class="tab-pill" disabled>⊕ Fusões</button>
+        <button class="tab-pill" disabled>MD</button>
+        <button class="tab-pill" disabled>HTML</button>
+        <button class="tab-pill" disabled>TXT</button>
+        <button class="tab-pill" disabled>PDF</button>
+        <button class="tab-pill" disabled>Hoje</button>
+        <button class="tab-pill" disabled>Semana</button>
+      </div>
+      <input id="q" disabled>
+      <div id="stage"></div>
+      <div id="dots"></div>
+      <div id="empty">Nenhum documento. Toque em <b>📥 Importar</b> ou <b>✨ Exemplos</b>.</div>
+      <div id="navDock" style="display:none">
+        <button id="prev" disabled>‹</button>
+        <button id="next" disabled>›</button>
+      </div>
+      <div id="docPillsBar"></div>
+      <div id="nebulaToolbar">
+        <button class="pill sm" id="btnImport" disabled>📥 Importar</button>
+        <button class="pill sm" id="btnPaste" disabled>📋 Colar</button>
+        <button class="pill sm" id="btnSample" disabled>✨ Exemplos</button>
+        <button class="pill sm" id="btnPills" disabled>💊 Pílulas</button>
+        <button class="pill sm" id="btnPillsExport" title="Exportar JSON" disabled>⤓ JSON</button>
+        <button class="pill sm" id="btnPillsImport" title="Importar JSON" disabled>⤒ JSON</button>
+        <input id="pillsJsonInput" style="display:none" disabled>
+        <button class="pill sm" disabled>▣ Nova Session</button>
+      </div>
+    </div>
+    <input id="nbFileInput" style="display:none" disabled>
+  </details>
+
+  
+  <div id="sessionHost" style="display:flex;flex-direction:column;gap:0"></div>
+
+</div>
+
+
+<div id="reader">
+  <div class="nbr-panel">
+    <div class="nbr-head">
+      <h2 id="rTitle">Documento</h2>
+      <div class="head-acts">
+        <button id="rFav" class="pill sm" title="Favorito" disabled>☆</button>
+        <button id="rClose" class="pill sm" title="Fechar" disabled>×</button>
+      </div>
+    </div>
+    <div class="nbr-actions">
+      <button id="rReturn" title="Abrir em session window · linha de retorno" disabled>▣ Session</button>
+      <button id="rSlides" title="Abrir em modo slides" disabled>▤ Slides</button>
+      <button id="rSoneto" title="Tocar trilha Soneto deste documento" disabled>🎵 Soneto</button>
+      <button id="rSpeech" title="Ouvir TTS" disabled>🎧 Ouvir</button>
+      <button id="rPato" title="Aplicar Pato" disabled>🦆 Pato</button>
+      <button id="rFundir" title="Fundir com semente" disabled>⊕ Fundir</button>
+      <button id="rDownload" title="Baixar" disabled>⤓ Baixar</button>
+      <button id="rGerardo" title="Modo parágrafo" disabled>❝ §</button>
+      <button id="rInject" title="Injetar na semente" disabled>💉 Injetar</button>
+    </div>
+    <div class="nbr-body" id="readerBody">
+      <div style="color:var(--muted);text-align:center;padding:40px 20px">Selecione um documento</div>
+    </div>
+  </div>
+</div>
+
+
+<div id="slidesOverlay">
+  <div id="slidesTop">
+    <span id="slidesTitle">Slides</span>
+    <span id="slidesCounter">1 / 1</span>
+    <button class="slide-nav-btn" id="slidesSoneto" disabled>🎵</button>
+    <button class="slide-nav-btn" style="min-width:40px" disabled>×</button>
+  </div>
+  <div id="slidesBody">
+    <div class="slide-frame" id="slideFrame">
+      <div class="slide-content" id="slideContent"></div>
+    </div>
+  </div>
+  <div id="slidesNav">
+    <button class="slide-nav-btn" id="slidePrev" disabled>‹ Anterior</button>
+    <button class="slide-nav-btn" id="slideSpeakBtn" disabled>🎧 Ouvir</button>
+    <button class="slide-nav-btn" id="slideNext" disabled>Próximo ›</button>
+  </div>
+</div>
+
+
+<div id="symbolBar">
+  <div id="sbArchStrip" style="display:flex;gap:4px;overflow-x:auto;scrollbar-width:none;flex:1"></div>
+  <div class="sb-sep"></div>
+  <button class="pill sm" style="flex-shrink:0" disabled>＋ Session</button>
+</div>
+
+
+<div id="nbToast"></div>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+</body></html>
