@@ -1,0 +1,8 @@
+html { color-scheme: dark; background: var(--kblx-bg); }
+.kblx-body { background-color:var(--kblx-bg);color:var(--kblx-white); }
+#kblx-app-shell [hidden] {display:none!important}
+#kblx-section-visor .kblx-visor-card {width:min(100%,48rem);max-width:48rem}
+.kblx-visor-rotas{display:flex;gap:.65rem;flex-wrap:wrap;margin-block:.8rem}
+.kblx-visor-rotas .kblx-button{width:auto;min-height:2.75rem;border:1px solid var(--kblx-line);color:var(--kblx-white);background:var(--kblx-card)}
+.kblx-visor-rotas [aria-pressed="true"]{color:var(--kblx-cyan);border-color:var(--kblx-cyan)}
+#kblx-visor-frame{width:100%;height:clamp(16rem,52dvh,36rem);background:var(--kblx-bg);border:1px solid var(--kblx-line);border-radius:var(--kblx-radius)}

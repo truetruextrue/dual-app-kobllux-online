@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self'; script-src 'self'; frame-src 'self'; connect-src 'none'; base-uri 'none'; form-action 'none'; object-src 'none'"><meta name="theme-color" content="#080e1b">
+  <title>Central 003 · Dual Infodose</title>
+  <!-- CSS carregado como recurso de estilo no HEAD, antes da inicialização. -->
+  <link rel="stylesheet" href="./styles/kblx-shell.css">
+  <link rel="stylesheet" href="./styles/kblx-visor.css"><script defer src="./scripts/kblx-visor.js"></script></head>
+<body class="kblx-body">
+  <div class="kblx-background" aria-hidden="true"><i></i><i></i><i></i></div>
+  <main class="kblx-app-shell" id="kblx-app-shell" data-phase="splash" data-arquetipo="ATLAS">
+    <header class="kblx-brand" aria-label="Dual Infodose">
+      <span class="kblx-brand-symbol" aria-hidden="true">✧⃝</span>
+      <div><p class="kblx-eyebrow">KOBLLUX · META LUX</p><span class="kblx-brand-name">dual<span>.Infodose</span></span></div>
+      </header>
+
+    <section class="kblx-phase" id="kblx-section-splash" aria-labelledby="kblx-splash-title">
+      <button type="button" class="kblx-card kblx-splash-card" id="kblx-card-entry" aria-label="Abrir Visor Integrado" aria-controls="kblx-section-visor" aria-expanded="false">
+        <span class="kblx-orb" aria-hidden="true"><span class="kblx-orb-core">∞</span></span>
+        <span class="kblx-kicker">CENTRAL DUAL INFODOSE · Δ7</span>
+        <span class="kblx-h1" id="kblx-splash-title">Abra o Visor Integrado</span>
+        <span class="kblx-subtitle">Explore Patch 7 e Pills sem login.</span>
+        <span class="kblx-call-to-action">Toque no Orb para abrir ↗</span>
+      </button>
+      <p class="kblx-caption">0x03 Detectar · 0x06 Integrar · 0x09 Expandir · 0x07 Selar</p>
+    </section>
+
+    <section class="kblx-phase" id="kblx-section-visor" aria-labelledby="kblx-visor-title" hidden>
+<div class="kblx-card kblx-card-expanded kblx-visor-card" data-arquetipo="BLLUE">
+  <span class="kblx-kicker">DUAL INFODOSE · VISOR</span>
+  <h1 class="kblx-h1" id="kblx-visor-title" tabindex="-1">Visor Integrado</h1>
+  <div class="kblx-visor-rotas" role="group" aria-label="Escolher vista">
+    <button type="button" class="kblx-button" id="kblx-visor-patch" data-kblx-rota="patch" aria-pressed="true">Patch 7</button>
+    <button type="button" class="kblx-button" id="kblx-visor-pills" data-kblx-rota="pills" aria-pressed="false">Pills</button>
+  </div>
+  <iframe id="kblx-visor-frame" title="Visor · Patch 7" sandbox="" referrerpolicy="no-referrer"></iframe>
+  <button type="button" class="kblx-back" id="kblx-visor-voltar">← Voltar à Central</button>
+</div></section></main>
+  <noscript>Este app shell precisa de JavaScript para navegar entre as seções.</noscript>
+</body>
+</html>
