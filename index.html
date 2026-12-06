@@ -1,0 +1,21 @@
+<!doctype html>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'unsafe-inline'; frame-src 'self'; connect-src 'none'; base-uri 'none'; form-action 'none'; object-src 'none'">
+<title>Dual Infodose · Portal Privado</title>
+<style>
+:root{color-scheme:dark;--bg:#080b19;--cyan:#4de0ff;--lilac:#b17aff;--gold:#f2c75c;--white:#eeeff7}
+*{box-sizing:border-box}body{margin:0;padding:clamp(12px,4vw,44px);min-height:100vh;color:var(--white);background:radial-gradient(ellipse at 30% 0,#292044,var(--bg) 65%);font:16px system-ui}
+main{max-width:1040px;margin:auto;display:grid;gap:14px}.panel{border:1px solid #7155a4;border-radius:28px;background:#10132c;padding:clamp(14px,3vw,28px)}
+h1{margin:.23em 0;color:var(--cyan)}p{line-height:1.5}.orb{color:var(--gold);letter-spacing:.18em}nav{display:flex;flex-wrap:wrap;gap:8px}
+button{border:1px solid var(--lilac);background:#1e1b38;color:inherit;border-radius:999px;padding:.7em 1em;font:inherit;cursor:pointer}button[aria-pressed=true]{border-color:var(--cyan);color:var(--cyan)}button:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+iframe{width:100%;min-height:62vh;border:1px solid #7155a4;border-radius:24px;background:#080b19}#status{min-height:1.5em;margin:.6em 0 0}
+</style><script defer src="./boot.js"></script>
+</head><body><main><header class="panel">
+<div class="orb">◯●• &nbsp; DUAL INFODOSE · 3 · 6 · 9</div>
+<h1>Portal privado</h1><p>Prévia de integração. As vistas do acervo estão isoladas e não coletam chaves, nomes ou senhas.</p>
+<nav aria-label="Vistas do acervo"><button type="button" data-view="central" aria-pressed="true">Central</button>
+<button type="button" data-view="patch-7" aria-pressed="false">Patch 7</button>
+<button type="button" data-view="pills" aria-pressed="false">Pills</button></nav></header>
+<iframe id="preview" title="Prévia visual da Central" sandbox="" referrerpolicy="no-referrer" src="./ui/central.html"></iframe>
+<section class="panel" aria-label="Sessão protegida"><button type="button" id="session">Sobre a sessão</button><p id="status" role="status">Prévia visual. Sem login e sem dados de clientes.</p></section>
+</main></body></html>

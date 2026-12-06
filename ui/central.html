@@ -1,0 +1,711 @@
+<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'; object-src 'none'; script-src 'none'; connect-src 'none'"><title>Central Dual Infodose</title><style>
+    * { margin:0; padding:0; box-sizing:border-box; }
+    html, body {
+      overscroll-behavior: none;
+    }
+    body {
+      font-family:'Montserrat',sans-serif;
+      background: linear-gradient(to bottom, #000, #1a1a1a);
+      color:#f0f;
+      height:100vh; overflow:hidden;
+      display:flex; align-items:center; justify-content:center;
+      padding-top:0px; position:relative;
+      opacity:0; animation:fadeInBody 1.8s ease forwards;
+    }
+    @keyframes fadeInBody { to { opacity:1 } }
+    /* ——— SEU CSS INTEGRAL (ajustes) ——— */
+    :root {
+      --bg: linear-gradient(to bottom, #000, #1a1a1a);
+      --text: #444;
+      --fast: .4s; --med: .8s; --slow: 1.8s;
+    }
+    body.light { --bg: linear-gradient(to bottom,#666,#e0e0e0); --text:#444; }
+    body.medium{ --bg: linear-gradient(to bottom,#555,#333); --text:#eee; }
+    body.vibe  { --bg: linear-gradient(135deg,#00d8d8,#d800d8); --text:#fff; }
+    *{box-sizing:border-box;margin:0;padding:0}
+    html,body{width:100%;height:100%;overflow:hidden}
+    body{
+      display:flex;flex-direction:column;align-items:center;
+      padding:0px;background:var(--bg);color:var(--text);
+      font-family:'Montserrat',sans-serif;
+      transition:background var(--slow),color var(--slow);
+      animation:fadeIn var(--slow) ease forwards;
+    }
+    @keyframes fadeIn{from{opacity:0;transform:translateY(20px)}to{opacity:1;transform:translateY(0)}}
+    @keyframes clickPulse{0%,100%{opacity:1}50%{opacity:0.7}}
+
+  /*  #particles-js {
+     position:absolute; inset:0; z-index:0;
+    } */
+
+    .center-group {
+      z-index:99;
+      display:flex; flex-direction:column; align-items:center;
+      gap:1rem; padding:20px; 
+    }
+    .logo-container {
+      width:249px; 
+      animation:glow 3s ease-in-out infinite alternate;
+      cursor: pointer;
+      position:relative;
+    }
+    .logo-container object { width:100%; display:block }
+    @keyframes glow {
+      from { filter: drop-shadow(0 0 10px #0ff) drop-shadow(0 0 20px #f0f) }
+      to   { filter: drop-shadow(0 0 25px #0ff) drop-shadow(0 0 35px #f0f) }
+    }
+    .infodose {
+      font-size:1.4em; font-weight:300;
+      animation:fadeIn 1.5s forwards 1s; opacity:0;
+    }
+    .infodose strong { font-weight:600 }
+    @keyframes fadeIn { to { opacity:0.8 } }
+
+    .login-container {
+      width:248px; padding:0.8rem;
+      background:rgba(0,0,0,0.6);
+      border:2px solid transparent;
+      border-radius:24px; backdrop-filter:blur(8px);
+      display:flex; flex-direction:column; gap:1rem;
+      opacity:0; transition:opacity .3s;
+      pointer-events:none;
+    }
+    .login-container.active {
+      opacity:0.8; pointer-events:auto;
+    }
+    .login-container input {
+      width:100%; background:rgba(255,255,255,0.05);
+      border:none; border-bottom:1px solid rgba(255,255,255,0.3);
+      padding:0.6rem; font-size:1em; font-weight:300;
+      color:#fff; outline:none; text-align:center;
+      transition: background .3s;
+      border-radius:10px;
+    }
+    .login-container input:focus {
+      background:rgba(255,255,255,0.1);
+    }
+
+    .btn-container {
+  display: flex;
+  gap: 10px; /* espaço entre botões */
+  flex-wrap: wrap; /* quebra linha se não couber */
+}
+
+.btn-full {
+  position: relative;
+  z-index: 3;
+  overflow: hidden;
+  padding: 0.8rem 1.5rem; /* aumentei o padding horizontal pra ficar bonito */
+  background: rgba(255,255,255,0.05);
+  border: none;
+  border-radius: 20px;
+  font-size: 1em;
+  font-weight: 600;
+  color: #fff;
+  cursor: pointer;
+  transition: transform 0.3s, background 0.3s;
+  /* width removido para não forçar 100% */
+  flex: 1 1 auto; /* deixa os botões flexíveis no container */
+  min-width: 100px; /* largura mínima para não ficar muito pequeno */
+}
+
+.btn-full::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  padding: 2px;
+  background: linear-gradient(45deg, rgba(0,255,255,0.5), rgba(255,0,255,0.5));
+  border-radius: 20px;
+  z-index: -1;
+  -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+}
+
+.btn-full:hover {
+  transform: scale(1.05);
+  background: rgba(255,255,255,0.15);
+}
+
+    .logout-area {
+      display: none;
+      margin-top: 0.3rem;
+      outline: none;
+      text-align: center;
+      
+    }
+    .logout-area .username {
+      /* font-weight: 300;*/
+      font-weight: bold;
+      color: #fff;
+      margin-bottom: 1rem;
+      font-size: 1.1em; opacity:0.8;
+    }
+    .logout-area .btn-full {
+      background: rgba(255,50,50,0.1);
+      color: #f55;
+    }
+    .logout-area .btn-full::before {
+      background: linear-gradient(45deg, rgba(255,100,100,0.5), rgba(200,0,0,0.5));
+    }
+.upload-btn {
+      
+      padding: 6px 9px;
+      font-size: 12px;
+      border: none;
+      border-radius: 6px;
+      background: #222;
+      color: #fff;
+      cursor: pointer;
+      z-index: 10;
+    }
+    #uploadHTMLBtn{
+Position: fixed;
+      padding: 6px 9px;
+      font-size: 12px;
+      border: none;
+      border-radius: 6px;
+      background: #222;
+      color: #fff;
+      cursor: pointer;
+      right:19px;
+      z-index: 10;
+      }
+    #messageBox { display:none; background: rgba(0,0,0,0.5); border-radius:16px; padding:0.8rem; text-align:center; color:#fff; font-size:0.86em; opacity:0.9; }
+    #buyTokens { display:none; }
+    #buyTokens button {
+      width:100%; padding:0.8rem 0;
+      background:rgba(255,255,255,0.05);
+      border:2px solid transparent;
+      border-image: linear-gradient(45deg, rgba(0,255,255,0.5), rgba(255,0,255,0.5)) 1;
+      border-radius:20px;
+      font-size:1em; font-weight:600; color:#fff;
+      cursor:pointer;
+      transition: transform .3s, background .3s;
+    }
+    #buyTokens button:hover {
+      transform:scale(1.05);
+      background:rgba(255,255,255,0.15);
+    }
+
+    #decoderBox {
+      display:none;
+      position:fixed;
+      top:42px;
+      left:50%;
+      transform:translateX(-50%);
+      background:rgba(0,0,0,0.6);
+      padding:1rem;
+      border-radius:20px;
+      backdrop-filter:blur(8px);
+      z-index:20000;
+      text-align:center;
+    }
+    #decoderBox input {
+      padding:0.6rem;
+      width:200px;
+      text-align:center;
+      border-radius:10px;
+      border:none;
+      font-size:1em;
+    }
+
+    #toggleDecoderBtn
+     {
+      position: fixed;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 19;
+      padding: 0.3rem 0.7rem;
+      border: none;
+      border-radius: 20px;
+      background: rgba(255,255,255,0.15);
+      color: #444;
+      font-weight: bold;
+      font-size: 0.95em;
+      cursor: pointer;
+      backdrop-filter: blur(6px);
+      border: 2px solid transparent;
+      box-shadow: 0 0 10px rgba(0,255,255,0.2), 0 0 20px rgba(255,0,255,0.2);
+      transition: all 0.3s ease;
+    }
+
+    #toggleDecoderBtn:hover,
+    #uploadHTMLBtn:hover {
+      transform: translateX(-50%) scale(1.05);
+      background: rgba(0, 255, 255, 0.2);
+    }
+    /* #toggleDecoderBtn { top: 138px; } */
+   /* #uploadHTMLBtn  { top: 93px; } */
+
+#userBgOptions {
+  background: rgba(0, 0, 0, 0.5);
+  padding: 12px;
+  border-radius: 16px;
+  margin-top: 12px;
+  display: none;
+  flex-direction: column;
+  gap: 12px;
+  animation: fadeIn var(--fast) ease;
+}
+
+#userBgOptions button {
+  background: rgba(255, 255, 255, 0.05);
+  border: none;
+  border-radius: 10px;
+  padding: 0.5rem 1rem;
+  color: #fff;
+  cursor: pointer;
+  font-size: 0.95em;
+  transition: background 0.3s, transform 0.3s;
+}
+
+#userBgOptions button:hover {
+  background: rgba(255, 255, 255, 0.15);
+  transform: scale(1.03);
+}
+
+#userBgOptions .thumbnails img {
+  width: 64px;
+  height: 40px;
+  border-radius: 6px;
+  border: 2px solid transparent;
+  cursor: pointer;
+  opacity: 0.6;
+  transition: all 0.2s ease;
+}
+
+#userBgOptions .thumbnails img:hover {
+  border-color: #fff;
+  opacity: 1;
+}
+ body {background: 
+  linear-gradient(to top, rgba(68, 68, 68, 0.4),rgba(255, 255, 255, 0.6));} 
+
+/* Animação de pulsar body {
+  background: 
+    linear-gradient(to top, rgba(68, 68, 68, 0.7), rgba(255, 255, 255, 0.7));
+  background-blend-mode: lighten;
+}cósmico */
+
+<style>
+  }
+  #miniPlayerContainer {
+    position: fixed;
+    top: 89px;
+    left: 50%;
+    transform: translateX(-50%);
+    z-index: 9999;
+    width: 80vw;
+    max-width: 400px;
+    font-size: 0.9rem;
+  }
+  #toggleMiniPlayer {
+    background: linear-gradient(90deg, #8882f8, #c277f2);
+    color: white;
+    padding: 8px 18px;
+    border-radius: 16px;
+    border: none;
+    box-shadow: 0 0 12px rgba(140, 102, 255, 0.8);
+    cursor: pointer;
+    font-weight: 700;
+    user-select: none;
+    transition: transform 0.2s ease;
+    width: 48px;
+    height: 48px;
+    font-size: 1.6rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  #toggleMiniPlayer:hover {
+    transform: scale(1.1);
+  }
+  #panel {
+    margin-top: 12px;
+    background: rgba(25, 25, 35, 0.9);
+    border-radius: 18px;
+    box-shadow: 0 0 15px #7f52ff88;
+    padding: 16px;
+    max-height: 360px;
+    overflow-y: auto;
+    display: none;
+    backdrop-filter: blur(6px);
+  }
+  h2 {
+    margin: 0 0 8px 0;
+    font-weight: 700;
+    font-size: 1.1rem;
+    color: #d8b9ff;
+    border-bottom: 1px solid #6e4de7;
+    padding-bottom: 4px;
+  }
+  pre {
+    background: #222;
+    border-radius: 12px;
+    padding: 12px;
+    margin: 8px 0 16px 0;
+    white-space: pre-wrap;
+    word-break: break-word;
+    font-size: 0.85rem;
+    max-height: 100px;
+    overflow-y: auto;
+  }
+  button.actionBtn {
+    background: linear-gradient(45deg, #d97aff, #60e3ff);
+    border: none;
+    border-radius: 12px;
+    padding: 6px 14px;
+    color: #121212;
+    font-weight: 700;
+    cursor: pointer;
+    margin-top: 6px;
+    user-select: none;
+    transition: background-color 0.25s ease;
+  }
+  button.actionBtn:hover {
+    background: linear-gradient(45deg, #e0b8ff, #94f0ff);
+  }
+  .section {
+    margin-bottom: 18px;
+  }
+  .small-info {
+    color: #bbb;
+    font-size: 0.8rem;
+    margin-top: -12px;
+    margin-bottom: 8px;
+  }
+  /* Scrollbar dark style */
+  #panel::-webkit-scrollbar {
+    width: 8px;
+  }
+  #panel::-webkit-scrollbar-thumb {
+    background: #7f52ffcc;
+    border-radius: 6px;
+  }
+  #panel::-webkit-scrollbar-track {
+    background: transparent;
+  }
+
+
+/* === Dual Infodose Loader (mínimo) === */
+.di-loader{ --di-size:42px; --di-gold:#F2C75C; --di-stroke:2px;
+  position:relative; width:var(--di-size); height:var(--di-size); display:inline-block;}
+.di-ring{ position:absolute; inset:0; border:var(--di-stroke) solid var(--di-gold);
+  border-radius:50%; will-change:transform; animation:di-spin 6s linear infinite;}
+.di-stroke{ position:absolute; left:50%; top:50%; width:62%; height:var(--di-stroke);
+  background:var(--di-gold); transform:translate(-50%,-50%); border-radius:999px;
+  animation:di-breathe 2.4s ease-in-out infinite;}
+.di-dots{ position:absolute; inset:0; transform:rotate(-90deg); animation:di-orbit 4.2s linear infinite;}
+.di-dots i{ --i:0; position:absolute; left:50%; top:50%; width:4px; height:4px; border-radius:50%;
+  background:var(--di-gold); opacity:.55;
+  transform: rotate(calc(var(--i)*51deg)) translate(calc(7px + var(--i)*2.2px)) rotate(calc(var(--i)*-51deg));
+  animation:di-pulse 4.2s linear infinite; animation-delay:calc(var(--i) * .6s);}
+@keyframes di-orbit{ to{ transform:rotate(270deg);} }
+@keyframes di-spin{ to{ transform:rotate(360deg);} }
+@keyframes di-breathe{ 0%,100%{ opacity:.9 } 50%{ opacity:1 } }
+@keyframes di-pulse{ 0%,70%{ opacity:.45; transform:scale(.92) } 76%,84%{ opacity:1; transform:scale(1.18) } 100%{ opacity:.6; transform:scale(.96) } }
+@media (prefers-reduced-motion:reduce){ .di-ring,.di-stroke,.di-dots,.di-dots i{ animation:none; } }
+
+
+/* === Dual Infodose Loader — minimal + gradient palette === */
+:root{
+  --di-g1:#F0F; /* magenta */
+  --di-g2:#0FF; /* cyan */
+}
+/* Reduce size */
+.di-loader{ --di-size:36px; --di-stroke:2px; position:relative; width:var(--di-size); height:var(--di-size); display:inline-block; }
+
+/* Ring with gradient stroke using mask */
+.di-ring{
+  position:absolute; inset:0;
+  background: conic-gradient(from 90deg, var(--di-g1), var(--di-g2));
+  border-radius:50%;
+  -webkit-mask: radial-gradient(farthest-side, transparent calc(50% - 1px), #000 calc(50% - 1px), #000 100%);
+          mask: radial-gradient(farthest-side, transparent calc(50% - 1px), #000 calc(50% - 1px), #000 100%);
+  will-change:transform;
+  animation:di-spin 6s linear infinite;
+}
+
+/* Central stroke (—) with soft breathe */
+.di-stroke{
+  position:absolute; left:50%; top:50%;
+  width:64%; height:var(--di-stroke);
+  background: linear-gradient(90deg, var(--di-g1), var(--di-g2));
+  transform:translate(-50%,-50%); border-radius:999px;
+  animation:di-breathe 2.4s ease-in-out infinite;
+}
+
+/* Spiral dots — each with a step across the gradient */
+.di-dots{ position:absolute; inset:0; transform:rotate(-90deg); animation:di-orbit 4.2s linear infinite; }
+.di-dots i{
+  --i:0; position:absolute; left:50%; top:50%;
+  width:4px; height:4px; border-radius:50%;
+  /* interpolate by using a conic gradient + mask for crisp circle */
+  background: conic-gradient(var(--di-g1), var(--di-g2));
+  -webkit-mask: radial-gradient(circle, #000 62%, transparent 63%);
+          mask: radial-gradient(circle, #000 62%, transparent 63%);
+  opacity:.75;
+  transform: rotate(calc(var(--i)*51deg)) translate(calc(7px + var(--i)*2.2px)) rotate(calc(var(--i)*-51deg));
+  animation:di-pulse 4.2s linear infinite; animation-delay:calc(var(--i) * .6s);
+}
+/* Slight hue shift per dot using filter as a cheap trick for variance */
+.di-dots i:nth-child(1){ filter:hue-rotate(0deg) }
+.di-dots i:nth-child(2){ filter:hue-rotate(20deg) }
+.di-dots i:nth-child(3){ filter:hue-rotate(40deg) }
+.di-dots i:nth-child(4){ filter:hue-rotate(60deg) }
+.di-dots i:nth-child(5){ filter:hue-rotate(80deg) }
+.di-dots i:nth-child(6){ filter:hue-rotate(100deg) }
+.di-dots i:nth-child(7){ filter:hue-rotate(120deg) }
+
+@keyframes di-orbit{ to{ transform:rotate(270deg);} }
+@keyframes di-spin{ to{ transform:rotate(360deg);} }
+@keyframes di-breathe{ 0%,100%{ opacity:.9 } 50%{ opacity:1 } }
+@keyframes di-pulse{ 0%,70%{ opacity:.55; transform:scale(.92) } 76%,84%{ opacity:1; transform:scale(1.15) } 100%{ opacity:.7; transform:scale(.96) } }
+@media (prefers-reduced-motion:reduce){
+  .di-ring,.di-stroke,.di-dots,.di-dots i{ animation:none; }
+}
+
+/* === Button enhancements (gradient border + blur background) === */
+#kblxPeopleBtn{
+  position:fixed; /* preserva o posicionamento existente */
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  background: rgba(0,0,0,0.20) !important;
+  border: none;
+  border-radius: 50%;
+  isolation:isolate;
+  overflow: visible;
+}
+#kblxPeopleBtn::before{
+  content:"";
+  position:absolute; inset:-2px;
+  border-radius:inherit;
+  background: linear-gradient(45deg, var(--di-g1), var(--di-g2));
+  z-index:-1;
+  -webkit-mask: 
+    linear-gradient(#fff 0 0) content-box, 
+    linear-gradient(#fff 0 0);
+  -webkit-mask-composite: xor;
+          mask-composite: exclude;
+  padding:2px; /* espessura da borda gradiente */
+}
+
+
+
+/* ⭮ Inline Upload (☍) next to central icon */
+.upload-inline-btn{
+  position:fixed; z-index:9999;
+  width:36px; height:36px; line-height:36px; text-align:center;
+  border-radius:12px;
+  border:1px solid rgba(0,0,0,.08);
+  background:#fff;
+  color:#444; font-size:18px; font-weight:600;
+  box-shadow:0 6px 20px rgba(0,0,0,.12);
+  transition:transform .12s ease, background .2s ease, border-color .2s ease, opacity .2s ease;
+  opacity:.96;
+}
+.upload-inline-btn:hover{ transform:translateY(-1px); background:#f7f7f7; border-color:rgba(0,0,0,.12) }
+.upload-inline-btn:active{ transform:translateY(0) scale(.98) }
+/* prefers reduced motion */
+@media (prefers-reduced-motion:reduce){
+  .upload-inline-btn{ transition:none }
+}
+
+
+
+     body {
+      margin: 0;
+      padding: 0;
+      height: 100%;
+      overflow: hidden;
+      /*background: transparent;*/
+    }
+
+    .fake-bg {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100vw;
+      height: 100vh;
+      object-fit: cover; /* ou 'contain' se quiser ver tudo */
+      object-position: center;
+      z-index: -2;
+      opacity: 0.24; /* ajusta a transparência */
+      pointer-events: none; /* deixa os cliques passarem por ela */
+      transition: opacity 0.5s ease;
+    }
+
+    
+
+    #imgUpload {
+      display: none;
+    }
+  
+
+/* Skins pro di-loader (visor) — mais lentas */
+.di-loader.skin-a .di-ring {
+  animation-duration: 12s; /* antes 6s */
+  filter: drop-shadow(0 0 8px rgba(0,255,255,.35)) drop-shadow(0 0 12px rgba(255,0,255,.25));
+}
+.di-loader.skin-a .di-stroke { opacity:.9 }
+
+.di-loader.skin-b .di-ring {
+  animation-duration: 6.4s; /* antes 3.2s */
+  filter: saturate(140%) blur(.2px);
+}
+.di-loader.skin-b .di-dots i {
+  transform: rotate(calc(var(--i)*51deg)) translate(calc(9px + var(--i)*2.6px)) rotate(calc(var(--i)*-51deg));
+}
+
+.di-loader.skin-c .di-ring { animation-duration: 17s; /* antes 8.5s */ }
+.di-loader.skin-c .di-stroke { animation-duration: 3.2s; /* antes 1.6s */ }
+.di-loader.skin-c .di-dots { animation: di-orbit 11.2s linear infinite; /* antes 5.6s */ }
+
+.di-loader.skin-d .di-ring { animation-duration: 4.4s; /* antes 2.2s */ }
+.di-loader.skin-d .di-stroke { opacity:.6 }
+
+@media (prefers-reduced-motion:reduce){
+  .di-loader.skin-a .di-ring,
+  .di-loader.skin-b .di-ring,
+  .di-loader.skin-c .di-ring,
+  .di-loader.skin-d .di-ring { animation: none !important; }
+}
+
+ .staging-label{position:fixed;z-index:2147483647;right:12px;top:12px;background:#0b1225;color:#ecf5ff;border:1px solid #4de0ff;border-radius:12px;padding:8px;font:12px system-ui;pointer-events:none}.staging-placeholder{display:inline-block;color:#4de0ff}.staging-pill{display:grid;place-content:center;max-width:220px;min-height:240px;margin:40px auto;border-radius:140px;text-align:center;padding:28px;background:radial-gradient(ellipse at top,#4a2966,#0a1228);border:1px solid #4de0ff;color:white}
+ </style></head><body><div class="staging-label">PRÉVIA VISUAL · SEM DADOS</div>
+
+
+<div id="miniPlayerContainer" role="region" aria-label="Painel de Ativações">
+  
+  <button id="toggleMiniPlayer" aria-expanded="false" title="Abrir painel de ativações" style="display:none;" disabled>💊</button>
+
+  <div id="panel">
+    <div class="section" id="localStorageSection">
+      <h2>🗄️ LocalStorage</h2>
+      <pre id="localStorageContent">Carregando...</pre>
+      <button class="actionBtn" id="clearLocalStorageBtn" title="Limpar LocalStorage" disabled>Limpar LocalStorage</button>
+    </div>
+
+    <div class="section" id="logsSection">
+      <h2>📜 Logs Recentes</h2>
+      <pre id="logsContent">Nenhum log registrado.</pre>
+      <button class="actionBtn" id="clearLogsBtn" title="Limpar logs" disabled>Limpar Logs</button>
+    </div>
+
+    <div class="section" id="fetchSection">
+      <h2>🌐 Fetch &amp; IA Acionada</h2>
+      <pre id="fetchContent">Nenhum fetch recente.</pre>
+      <div class="small-info" id="iaUsedInfo">IA atual: Nenhuma</div>
+      <button class="actionBtn" id="clearFetchBtn" title="Limpar dados fetch" disabled>Limpar Dados Fetch</button>
+    </div>
+  </div>
+</div>
+
+
+  <div class="center-group">
+    <div class="logo-container" id="logoDual">
+      <div style="position:absolute; inset:0; z-index:20; cursor:pointer;"></div>
+      
+    </div>
+    <div class="infodose">dual.<strong>Infodose</strong></div>
+
+    <div class="login-container" id="loginBox">
+      <input id="user" disabled>
+      <input id="pass" disabled>
+      <button class="btn-full" id="submitBtn" disabled>Entrar</button>
+      <div>  
+  <button class="upload-btn" disabled>⧈</button>
+  <input id="imgUpload" disabled>
+    <input id="uploadHTML" style="display:none" disabled>
+  <button id="uploadHTMLBtn" disabled>☍</button>
+    
+</div>
+        <div id="decoderBox">
+    <input id="codeInput" disabled>
+    <button class="btn-full" disabled>Desbloquear</button>
+  </div>
+  <button id="toggleDecoderBtn" disabled>
+  <span class="staging-placeholder" aria-hidden="true">◈</span>
+</button>
+    
+      <div id="messageBox"></div>
+      <div id="buyTokens">
+        <button id="buyIFTBtn" disabled>Ativar 1.999 IFT (PIX)</button>
+      </div>
+      <div class="logout-area">
+        <div id="loggedUsername" class="username"></div>
+        <button id="logoutBtn" class="btn-full" disabled>Desconectar</button>
+      </div>
+      
+    </div>
+  </div>
+
+  
+
+  
+  
+ 
+  
+
+
+  
+  <span class="staging-placeholder" aria-hidden="true">◈</span>
+
+
+
+<button id="openBgOptionsBtn" style="position:fixed; bottom:80px; left:50%; transform:translateX(-50%); border:1px var(--bg); color:var(--text); background:rgba(0,0,0,0.3); padding:3px; border-radius:50%;" title="Ocultar/mostrar interface" disabled>👁</button>
+
+
+<div id="userBgOptions" style="display:none; flex-direction:column; gap:8px; background:rgba(0,0,0,0.8); padding:10px; border-radius:8px; max-width:320px;">
+  
+  <button class="upload-btn" disabled>⧈</button>
+  <input id="imgUpload" style="display:none;" disabled>
+
+  <button id="cycleBtn" disabled>🔁 Ciclar</button>
+  <button id="clearHistoryBtn" style="background:#c00; color:#fff;" disabled>🗑 Limpar histórico</button>
+
+  <div id="bgHistory" style="display:flex; gap:6px; flex-wrap:wrap; margin-top:6px;"></div>
+</div>
+
+
+
+
+
+
+  
+  <button id="kblxPeopleBtn" title="Abrir Visor Integrado" style="position:fixed; top:166px; left:50%; transform:translateX(-50%); z-index:10001; padding:10px; border-radius:50%; border:none; cursor:pointer; background:linear-gradient(135deg, rgba(0,216,216,0.85), rgba(216,0,216,0.85)); box-shadow:0 10px 30px rgba(0,0,0,.45); backdrop-filter:blur(6px); -webkit-backdrop-filter:blur(6px);" disabled>
+    <span class="di-loader" aria-hidden="true">
+  <span class="di-ring"></span>
+  <span class="di-stroke"></span>
+  <span class="di-dots">
+    <i style="--i:0"></i><i style="--i:1"></i><i style="--i:2"></i>
+    <i style="--i:3"></i><i style="--i:4"></i><i style="--i:5"></i><i style="--i:6"></i>
+  </span>
+</span>
+  </button>
+
+  
+  <div id="kblxIframeOverlay" style="position:fixed; inset:0; display:none; z-index:2000; background:rgba(0,0,0,0.55);">
+    <div id="kblxIframeBox" style="position:absolute; top:50%; left:50%; transform:translate(-50%,-50%); width:88vw; max-width:400px; height:72vh; background:rgba(0,0,0,0.35); border-radius:16px; overflow:hidden; box-shadow:0 10px 30px rgba(0,0,0,.45); backdrop-filter:blur(10px); border:1px solid rgba(255,255,255,.08);">
+      <header id="kblxDragBar" style="display:flex; align-items:center; justify-content:space-between; gap:12px; padding:8px 12px; color:#fff; background:linear-gradient(90deg, rgba(0,255,255,.22), rgba(255,0,255,.16)); cursor:move;">
+        <span class="title">Visor Integrado</span>
+        <span style="flex:1;"></span>
+        <button id="kblxIframeReload" title="Recarregar" style="background:transparent; color:#fff; border:none; font-size:18px; cursor:pointer; padding:4px 8px;" disabled>↻</button>
+        <button id="kblxIframePop" title="Abrir em nova guia" style="background:transparent; color:#fff; border:none; font-size:18px; cursor:pointer; padding:4px 8px;" disabled>⤴︎</button>
+        <button id="kblxIframeClose" aria-label="Fechar" style="background:transparent; color:#fff; border:none; font-size:18px; cursor:pointer; padding:4px 8px;" disabled>×</button>
+      </header>
+      
+      <div id="kblxResize" title="Redimensionar" style="position:absolute; right:0; bottom:0; width:20px; height:20px; cursor:nwse-resize; background: linear-gradient(135deg, transparent 50%, rgba(255,255,255,.35) 51%); opacity:.65;"></div>
+    </div>
+  </div>
+
+  
+
+
+
+
+
+
+
+</body></html>
