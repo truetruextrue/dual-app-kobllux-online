@@ -71,7 +71,7 @@ export async function makeReceipt(input, workflow) {
       workflow.repository !== repo || typeof workflow.run_id !== 'string' ||
       !/^[1-9][0-9]{0,19}$/.test(workflow.run_id) ||
       typeof workflow.attempt !== 'string' || !/^[1-9][0-9]{0,6}$/.test(workflow.attempt) ||
-      typeof workflow.commit !== 'string' || !/^[a-f0-9]{40}$/.test(workflow.commit)) {
+      typeof workflow.commit !== 'string' || !/^(?:[a-f0-9]{40}|[a-f0-9]{64})$/.test(workflow.commit)) {
     throw new Error('Metadados do workflow Metalux inválidos.');
   }
   const payload = {

@@ -12,7 +12,11 @@ jobs:
   room:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - name: "CORPO · baixar tarball sem git (repo sha256)"
+        env: {GH_TOKEN: "${{ github.token }}"}
+        run: |
+          gh api "repos/${{ github.repository }}/tarball/${{ github.sha }}" > corpo.tar.gz
+          tar --no-same-owner -xzf corpo.tar.gz --strip-components=1
       - uses: actions/setup-node@v4
         with: {node-version: "20"}
       - name: "DETECTAR Atlas Nova · INTEGRAR Rhea Genus"
