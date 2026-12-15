@@ -1,0 +1,30 @@
+name: "KOBLLUX · DELTA3 METALUX + ORACULO ROOM"
+on:
+  workflow_dispatch:
+    inputs:
+      metalux_request:
+        description: "Pedido Metalux JSON kobllux.metalux.request.v1"
+        required: true
+        type: string
+permissions:
+  contents: read
+jobs:
+  room:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: {node-version: "20"}
+      - name: "DETECTAR Atlas Nova · INTEGRAR Rhea Genus"
+        run: python3 tests/oraculo/rodar_delta_fetch.py > oraculo-room.json
+      - name: "EXPANDIR Lumine Bllue Pulse · METALUX selar recibo"
+        env: {METALUX_REQUEST: "${{ inputs.metalux_request }}"}
+        run: node metalux/metalux-actions.mjs
+      - name: "SELAR Aion Kaos · artefatos"
+        uses: actions/upload-artifact@v4
+        with:
+          name: kobllux-room-delta3
+          path: |
+            metalux-receipt.json
+            oraculo-room.json
+          if-no-files-found: error

@@ -1,0 +1,52 @@
+{
+  "schema": "kobllux.delta3.room-integracao.v1",
+  "repo": "truetruextrue/dual-app-kobllux-online",
+  "branch": "delta3/integracao",
+  "parent_sha256": "a3843596e660cf047d62c588e21830389cba355300cbf971a60b815e9d7cbd23",
+  "arquivos": {
+    "metalux/kobllux-delta3-metalux.workflow.yml": {
+      "bytes": 975,
+      "sha256": "6381115f1e7e065706425833812caebc9e94c64983e07a1e438cefcd14ab8f49"
+    },
+    "metalux/metalux-actions.mjs": {
+      "bytes": 769,
+      "sha256": "3be4170c5e1acb8a7565f0d3e5561200f8e1a48604cdb4c93cc26ae06b8353ea"
+    },
+    "metalux/metalux-browser.mjs": {
+      "bytes": 4154,
+      "sha256": "4ebf7abbe80da765c72b6fbe04f762a5a3be3e5c04599a2490d0c618dd5ad226"
+    },
+    "metalux/metalux.mjs": {
+      "bytes": 4097,
+      "sha256": "90be11ce2f9a95d513d6b04e7a4e5f0035be09f93299566a32650de10192f214"
+    },
+    "room/ROOM_AGENTES.md": {
+      "bytes": 584,
+      "sha256": "31b2543827ef696da5ff97c292fbe08cf041378e619efbe7142638e9f8e93852"
+    },
+    "tests/oraculo/cerebro_oraculo_v1.py": {
+      "bytes": 6840,
+      "sha256": "9df0169f47696c9e33322944e2c73ba5c8413073f5eeedb5a0f68f25be15762b"
+    },
+    "tests/oraculo/rodar_delta_fetch.py": {
+      "bytes": 3271,
+      "sha256": "07c48ed47ecbd549f5a54a421a340306016d0bd19e39f392e43b58f97627c1e7"
+    },
+    "tests/recibos/ler_recibo.py": {
+      "bytes": 666,
+      "sha256": "b6af98b4d6945c321f38bf9509f073e0db9847561f42773a8ac617c0254a4550"
+    }
+  },
+  "oraculo": {
+    "cerebro": "tests/oraculo/cerebro_oraculo_v1.py",
+    "rodar": "tests/oraculo/rodar_delta_fetch.py",
+    "origem": "canonico KOB--NODE blob fa071184; ausente neste repo, copia unica da room"
+  },
+  "workflow": {
+    "copia": "metalux/kobllux-delta3-metalux.workflow.yml",
+    "ativo": ".github/workflows/kobllux-delta3-metalux.yml",
+    "nota": "dispatch manual contents read; ativacao pode exigir mao Nephesh 403 workflows"
+  },
+  "agentes": "room/ROOM_AGENTES.md cadeia 3-6-9-7",
+  "browser": "experimental somente sintaxe"
+}
