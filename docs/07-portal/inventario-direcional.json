@@ -1,0 +1,71 @@
+{
+  "schema": "kobllux.portal78k.directional_inventory.v1",
+  "route": "/07-portal/",
+  "phase": "visual_only",
+  "source": {
+    "name": "index.html · HUB UNO / ORB NEXUS",
+    "sha256": "cd4209ecf36d535556cba680d60c747b71a7f9b43d5a7486fd309355e40a72a5",
+    "borrowed_tokens": [
+      "--u-base",
+      "--kb-bg",
+      "--kb-fg",
+      "--kb-dim",
+      "--kb-ln",
+      "--kb-c1",
+      "--kb-c2",
+      "--kb-c3",
+      "--kb-c4",
+      "--kb-chroma-blur",
+      "--kb-veu-medio",
+      "--kb-split"
+    ]
+  },
+  "page": {
+    "path": "docs/07-portal/index.html",
+    "sha256": "cf7e897fd9aa6aec2e89c80b73144cb5834d9a7321fdec05d512d6c065868b33",
+    "window_id": "portal-78k-login",
+    "case_id": "dual-app-07-portal"
+  },
+  "fields": [
+    {
+      "id": "login-identifier",
+      "name": "identifier",
+      "type": "text",
+      "legacy_selector": "#user",
+      "semantic_key": "identity.identifier",
+      "direction": "interface → future authentication adapter → identity metadata",
+      "status": "reserved_disabled",
+      "persistence": "none"
+    },
+    {
+      "id": "login-password",
+      "name": "password",
+      "type": "password",
+      "legacy_selector": "#pass",
+      "semantic_key": "auth.password",
+      "direction": "interface → future authentication adapter",
+      "status": "reserved_disabled",
+      "persistence": "never in metadata"
+    }
+  ],
+  "controls": [
+    {
+      "label": "Entrar no Portal 78K",
+      "direction": "interface → future authentication adapter → session",
+      "status": "disabled"
+    }
+  ],
+  "legacy_unmapped": [
+    {
+      "selector": "#codeInput",
+      "meaning": "código de desbloqueio no protótipo anterior",
+      "status": "not included until its destination is defined"
+    }
+  ],
+  "database_binding": {
+    "status": "pending",
+    "metadata_table": null,
+    "metadata_columns": [],
+    "authentication_provider": null
+  }
+}

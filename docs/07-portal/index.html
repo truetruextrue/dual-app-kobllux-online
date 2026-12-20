@@ -1,0 +1,202 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#07070a">
+  <meta name="kobllux-route" content="07-portal/login/78k">
+  <meta name="kobllux-source" content="HUB UNO · ORB NEXUS / KB-CSS">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'; script-src 'none'; connect-src 'none'; img-src 'none'; object-src 'none'">
+  <title>Portal 78K · Dual Infodose</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      /* Escala ∆u e vocabulário KB do HTML de origem. */
+      --u-base: clamp(5px, calc(100vw / 72), 20px);
+      --kb-bg: #07070a;
+      --kb-fg: #f2f0ea;
+      --kb-dim: #a8a8b6;
+      --kb-ln: rgba(255, 255, 255, .12);
+      --kb-c1: #fff;
+      --kb-c2: #22d3ee;
+      --kb-c3: #38bdf8;
+      --kb-c4: #818cf8;
+      --kb-mo: ui-monospace, SFMono-Regular, Consolas, monospace;
+      --kb-chroma-blur: 38px;
+      --kb-veu-medio: .1371;
+      --kb-split: 9deg;
+      --portal-gold: #f4d26b;
+      --portal-radius: calc(var(--u-base) * 2.2);
+    }
+    * { box-sizing: border-box; }
+    html { min-height: 100%; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      min-height: 100dvh;
+      color: var(--kb-fg);
+      background: var(--kb-bg);
+      font-family: Inter, system-ui, -apple-system, Segoe UI, sans-serif;
+    }
+    body::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      background:
+        radial-gradient(ellipse 65% 45% at 50% 30%, rgba(56, 189, 248, .18), transparent 75%),
+        radial-gradient(ellipse 50% 42% at 92% 90%, rgba(129, 140, 248, .16), transparent 78%),
+        linear-gradient(160deg, #07070a 5%, #0d1325 65%, #07070a);
+    }
+    a { color: inherit; }
+    .portal-shell {
+      position: relative;
+      width: min(100%, 980px);
+      min-height: 100dvh;
+      margin: 0 auto;
+      padding: clamp(18px, 3vw, 36px);
+      display: grid;
+      grid-template-rows: auto 1fr auto;
+      gap: calc(var(--u-base) * 2);
+    }
+    .portal-head, .portal-foot {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+    .portal-brand { display: flex; align-items: center; gap: 11px; text-decoration: none; }
+    .portal-mark {
+      display: grid; place-items: center;
+      width: 36px; height: 36px;
+      border: 1px solid rgba(34, 211, 238, .6);
+      border-radius: 50%;
+      color: var(--kb-c2);
+      box-shadow: 0 0 20px rgba(34, 211, 238, .19);
+    }
+    .portal-brand strong { display: block; font-size: 14px; letter-spacing: .08em; }
+    .portal-brand small, .portal-head aside, .portal-foot { color: var(--kb-dim); font-size: 11px; }
+    .portal-head aside { font-family: var(--kb-mo); text-align: right; }
+    .portal-main {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(290px, 420px);
+      align-items: center;
+      gap: clamp(20px, 6vw, 70px);
+    }
+    .portal-identity { text-align: center; }
+    .portal-orb-wrap {
+      width: clamp(170px, 24vw, 260px);
+      aspect-ratio: 1;
+      position: relative;
+      margin: 0 auto calc(var(--u-base) * 4);
+      display: grid; place-items: center;
+    }
+    .portal-orb-wrap::before, .portal-orb-wrap::after {
+      content: ""; position: absolute; border-radius: 50%;
+      border: 1px solid rgba(34, 211, 238, .34);
+    }
+    .portal-orb-wrap::before { inset: 1%; transform: rotate(var(--kb-split)); }
+    .portal-orb-wrap::after { inset: -9%; border-color: rgba(129, 140, 248, .24); }
+    .portal-orb {
+      width: 78%; aspect-ratio: 1; border-radius: 50%;
+      background:
+        radial-gradient(circle at 33% 25%, rgba(255,255,255,.9), transparent 13%),
+        radial-gradient(circle at 40% 38%, var(--kb-c2), transparent 40%),
+        radial-gradient(circle at 72% 75%, var(--kb-c4), #091226 70%);
+      box-shadow: 0 0 55px rgba(34,211,238,.3), inset 0 0 40px rgba(255,255,255,.12);
+    }
+    .portal-kicker { color: var(--portal-gold); font: 700 11px var(--kb-mo); letter-spacing: .2em; }
+    .portal-identity h1 { margin: 12px 0; font-size: clamp(38px, 6vw, 72px); line-height: 1; letter-spacing: -.055em; }
+    .portal-identity h1 span { color: var(--kb-c2); }
+    .portal-identity p { max-width: 38ch; margin: 0 auto; color: var(--kb-dim); line-height: 1.6; }
+    .portal-card {
+      position: relative;
+      isolation: isolate;
+      border: 1px solid rgba(56, 189, 248, .35);
+      border-radius: var(--portal-radius);
+      padding: clamp(22px, 4vw, 36px);
+      background: linear-gradient(160deg, rgba(20, 29, 49, .94), rgba(8, 10, 20, .97));
+      box-shadow: 0 22px 70px rgba(0,0,0,.45), inset 0 1px rgba(255,255,255,.08);
+      backdrop-filter: blur(var(--kb-chroma-blur));
+    }
+    .portal-card::before {
+      content: ""; position: absolute; inset: 0; z-index: -1;
+      border-radius: inherit; pointer-events: none;
+      background: linear-gradient(120deg, var(--kb-c2), transparent 48%, var(--kb-c4));
+      opacity: var(--kb-veu-medio);
+      mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+      mask-composite: exclude;
+      padding: 2px;
+    }
+    .portal-card .step { color: var(--kb-c2); font: 700 11px var(--kb-mo); letter-spacing: .14em; }
+    .portal-card h2 { font-size: clamp(23px, 3vw, 30px); margin: 10px 0 6px; }
+    .portal-card .intro { margin: 0 0 24px; color: var(--kb-dim); line-height: 1.5; font-size: 14px; }
+    .field { display: grid; gap: 8px; margin-bottom: 17px; }
+    .field label { font-size: 12px; font-weight: 650; letter-spacing: .04em; }
+    .field input {
+      width: 100%; height: 48px; border-radius: calc(var(--u-base) * 1.2);
+      border: 1px solid var(--kb-ln); background: rgba(0,0,0,.24);
+      padding: 0 15px; color: var(--kb-fg); font: inherit;
+    }
+    .field input::placeholder { color: #9aa4b7; opacity: 1; }
+    .field input:disabled { opacity: 1; cursor: not-allowed; }
+    .field small { color: var(--kb-dim); font-size: 11px; }
+    .portal-enter {
+      width: 100%; min-height: 48px; border: 0; border-radius: calc(var(--u-base) * 1.2);
+      color: #071018; background: linear-gradient(110deg, var(--kb-c2), var(--kb-c3));
+      font: 750 14px inherit; font-family: inherit; font-weight: 750;
+    }
+    .portal-enter:disabled { cursor: not-allowed; filter: saturate(.62); }
+    .portal-status {
+      margin: 16px 0 0; padding: 11px 12px;
+      border: 1px solid rgba(244, 210, 107, .28); border-radius: 12px;
+      background: rgba(244, 210, 107, .06); color: #ead6a1;
+      font-size: 12px; line-height: 1.5;
+    }
+    .portal-foot { border-top: 1px solid var(--kb-ln); padding-top: 16px; font-family: var(--kb-mo); }
+    .portal-foot span:last-child { color: var(--kb-c2); }
+    @media (max-width: 720px) {
+      .portal-main { grid-template-columns: 1fr; gap: 14px; padding: 10px 0 20px; }
+      .portal-orb-wrap { width: 160px; margin-bottom: 25px; }
+      .portal-identity h1 { font-size: 43px; }
+      .portal-card { width: min(100%, 460px); margin: 0 auto; }
+      .portal-head aside { display: none; }
+      .portal-foot { flex-wrap: wrap; }
+    }
+    @media (prefers-reduced-motion: reduce) { *, *::before, *::after { scroll-behavior: auto !important; animation: none !important; transition: none !important; } }
+  </style>
+</head>
+<body>
+  <div class="portal-shell" data-kblx-window-id="portal-78k-login" data-kblx-case-id="dual-app-07-portal" data-kblx-phase="visual">
+    <header class="portal-head">
+      <div class="portal-brand"><span class="portal-mark" aria-hidden="true">◈</span><div><strong>KOBLLUX</strong><small>DUAL APP · 07 PORTAL</small></div></div>
+      <aside>0x03 DETECTAR → 0x06 INTEGRAR → 0x09 EXPANDIR → 0x07 SELAR</aside>
+    </header>
+    <main class="portal-main">
+      <section class="portal-identity" aria-labelledby="portal-title">
+        <div class="portal-orb-wrap" aria-hidden="true"><div class="portal-orb"></div></div>
+        <div class="portal-kicker">PORTAL 78K · NÚCLEO DE ENTRADA</div>
+        <h1 id="portal-title">Dual<span>Infodose</span></h1>
+        <p>Uma entrada para o movimento entre identidade, memória e criação.</p>
+      </section>
+      <section class="portal-card" aria-labelledby="login-title" data-kblx-rota="KB-CSS" data-kblx-arquetipo="LUMINE">
+        <div class="step">07 / PORTAL DE LOGIN</div>
+        <h2 id="login-title">Acesse seu espaço</h2>
+        <p class="intro">A geometria e o vocabulário visual já estão aqui. A conexão de identidade será integrada na próxima etapa.</p>
+        <div class="field">
+          <label for="login-identifier">E-mail ou nome de usuário</label>
+          <input id="login-identifier" name="identifier" type="text" autocomplete="username" placeholder="Seu identificador" disabled data-kblx-field="identity.identifier">
+          <small>Campo reservado para a identidade do portal.</small>
+        </div>
+        <div class="field">
+          <label for="login-password">Senha</label>
+          <input id="login-password" name="password" type="password" autocomplete="current-password" placeholder="Sua senha" disabled data-kblx-field="auth.password">
+        </div>
+        <button class="portal-enter" type="button" disabled>Entrar no Portal 78K</button>
+        <p class="portal-status" role="status">Prévia visual publicada. O login ainda não está conectado; nenhum dado é enviado ou armazenado.</p>
+      </section>
+    </main>
+    <footer class="portal-foot"><span>VERDADE × INTEGRAR ÷ Δ = ∞</span><span>∆u · KB-CSS · 78K</span></footer>
+  </div>
+</body>
+</html>
