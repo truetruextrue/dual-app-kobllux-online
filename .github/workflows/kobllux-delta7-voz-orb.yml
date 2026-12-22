@@ -1,0 +1,116 @@
+name: KOBLLUX Δ7 · Voz Orb Matemática
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - '.github/workflows/kobllux-delta7-voz-orb.yml'
+permissions:
+  contents: read
+jobs:
+  validar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+      - name: 0x03 · Executar ROOM original, sem alterações
+        run: python3 tests/oraculo/rodar_delta_fetch.py > oraculo-room.json
+      - name: 0x06 e 0x09 · Testar contrato Orb e transdução matemática
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p voice-orb-check
+          cat > voice-orb-check/voice-orb-bridge.js <<'KOB_SOURCE'
+          /* ∆7 · pipeline local de voz: DETECTAR → INTEGRAR → EXPANDIR → SELAR.
+             O motor Mônada continua único proprietário do speechSynthesis. */
+          (function(root,factory){const api=factory();if(typeof module==='object'&&module.exports)module.exports=api;else root.KOB_VOICE_ORB_BRIDGE=api})(globalThis,()=>{
+          'use strict';
+          const norm=s=>String(s??'').normalize('NFKC').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toUpperCase().trim();
+          const safeLang=s=>{const p=String(s||'pt-BR').replace(/_/g,'-');try{return Intl.getCanonicalLocales(p)[0]}catch{return 'pt-BR'}};
+          const path=(n,phase,size=100)=>Array.from({length:361},(_,i)=>{const t=i*Math.PI/180,r=.43*size*Math.cos(n*t);return (i?'L':'M')+(size/2+r*Math.cos(t+phase)).toFixed(3)+' '+(size/2+r*Math.sin(t+phase)).toFixed(3)}).join(' ');
+          function resolve(arch,profiles,voices){
+           const p=profiles.find(x=>norm(x.nome)===norm(arch))||null;
+           const v=voices.find(x=>norm(x.name)===norm(arch)||norm(x.id)===norm(arch))||null;
+           return {arch:String(arch),catalog:p?{nome:p.nome,n:p.n,phase:p.fase_proposta_rad,frequency:p.frequencia_registro,colors:p.cores_propostas,geometry_provenance:'proposta no catálogo de 51'}:null,voice:v?{name:v.name,requested:v.voice,lang:safeLang(v.speechLang||v.lang),rate:v.rate,pitch:v.pitch}:null};
+          }
+          function create({now=()=>Date.now(),id=()=>globalThis.crypto.randomUUID(),persist=()=>false,observe=()=>{},preview=()=>{}}={}){
+           let active=null,last=null;
+           function seal(run){const r={...run,at:new Date(now()).toISOString()};r.persisted=false;try{r.persisted=persist(r)===true}catch{};last=r;observe(r);return r}
+           function start(total){if(active)finish('interrompido');active={id:id(),total,started:now(),completed:0,events:[],current:null};return active.id}
+           function event(kind,detail={}){
+            if(!active)return;const d={kind,at:new Date(now()).toISOString(),...detail};
+            if(active.events.length<1000)active.events.push(d);else active.truncated=true;
+            if(kind==='request'){active.current={...detail,observedStart:false};preview('request',detail)}
+            else if(kind==='start'&&active.current){active.current.observedStart=true;preview('start',detail)}
+            else if(kind==='end'&&active.current?.observedStart){active.completed++;preview('end',detail)}
+            else if(kind==='pause'||kind==='resume'||kind==='error'||kind==='retry')preview(kind,detail);
+            observe({id:active.id,total:active.total,completed:active.completed,event:d,live:true});
+           }
+           function finish(state){if(!active)return last;const a=active;active=null;preview('finish',{state});return seal({schema:'kobllux.voice.orb.receipt.d7',id:a.id,state:state==='ended'&&a.completed===a.total?'eventos-TTS-confirmados':state==='ended'?'incompleto':state,total:a.total,completed:a.completed,duration_ms:now()-a.started,events:a.events,truncated:!!a.truncated,audio_audibility:'não verificada pelo navegador'});}
+           return Object.freeze({start,event,finish,last:()=>last});
+          }
+          return Object.freeze({norm,safeLang,path,resolve,create});
+          });
+          KOB_SOURCE
+          cat > voice-orb-check/math-speech.js <<'KOB_SOURCE'
+          /* Proposta de leitura LaTeX/KaTeX; não presume significado de Alcatex/Elatex. */
+          (function(root,factory){const api=factory();if(typeof module==='object'&&module.exports)module.exports=api;else root.KOB_D7_MATH_SPEECH=api})(globalThis,()=>{
+          'use strict';
+          const words={times:'vezes',cdot:'vezes',div:'dividido por',infty:'infinito',Delta:'delta',delta:'delta',pi:'pi',theta:'teta',phi:'fi',varphi:'fi',omega:'ômega',Omega:'ômega',sin:'seno de',cos:'cosseno de',tan:'tangente de',leq:'menor ou igual a',geq:'maior ou igual a',neq:'diferente de',to:'vai para',longrightarrow:'vai para',approx:'aproximadamente',sum:'somatório',pm:'mais ou menos',alpha:'alfa',beta:'beta',lambda:'lambda',log:'logaritmo',exp:'exponencial de',left:'',right:'',quad:'',qquad:''};
+          function formula(input){const s=String(input),unknown=new Set();let i=0;
+           function scan(end=null,depth=0){if(depth>32)throw Error('nível de grupos excedido');const out=[];
+           while(i<s.length){let c=s[i++];if(c===end)return out.join(' ');if(c==='{'){out.push(scan('}',depth+1));continue}if(c==='}'){unknown.add('grupo-de-fechamento');out.push(c);continue}
+           if(c==='\\'){const m=s.slice(i).match(/^[A-Za-z]+/);if(!m){if(i<s.length)out.push(s[i++]);continue}const k=m[0];i+=k.length;
+           if(k==='frac'){const x=arg(depth),y=arg(depth);out.push('fração, numerador '+x+', denominador '+y+', fim da fração');}
+           else if(k==='sqrt'){out.push('raiz quadrada de '+arg(depth)+', fim da raiz');}
+           else if(['mathrm','mathbf','text','operatorname','mathcal','mathbb','mathit','boldsymbol'].includes(k))out.push(arg(depth));
+           else if(k==='color'){arg(depth);out.push(arg(depth))}
+           else if(Object.hasOwn(words,k))out.push(words[k]);else{unknown.add(k);out.push('comando '+k)}
+           continue}
+           if(c==='^'||c==='_'){out.push((c==='^'?'elevado a ':'índice ')+arg(depth));continue}
+           if(c==='=')out.push('igual a');else if(c==='×')out.push('vezes');else if(c==='÷'||c==='/')out.push('dividido por');else if(c==='∞')out.push('infinito');else if(c==='Δ'||c==='∆')out.push('delta');else if(c==='+'||c==='-')out.push(c==='+'?'mais':'menos');else if(/[\p{L}\p{N}.]/u.test(c)){const m=s.slice(i).match(/^[\p{L}\p{N}.]*/u)[0];i+=m.length;out.push(c+m)}else out.push(c);
+           }if(end)unknown.add('grupo-aberto');return out.join(' ');}
+           function arg(depth){while(/\s/.test(s[i]||'')&&i<s.length)i++;if(s[i]==='{'){i++;return scan('}',depth+1)}if(s[i]==='\\'){const m=s.slice(i+1).match(/^[A-Za-z]+/);if(m){i+=1+m[0].length;return words[m[0]]??('comando '+m[0])}}return s[i++]??''}
+           // keep words and digit groups intact in the literal stream: tokenize chunks rather than individual letters.
+           try{const text=scan().replace(/\s+/g,' ').trim();return {text,unknown:[...unknown]}}catch(e){return {text:s,unknown:[e.message]}}
+          }
+          return Object.freeze({formula});
+          });
+          KOB_SOURCE
+          cat > voice-orb-check/test.cjs <<'KOB_SOURCE'
+          const test=require('node:test'),a=require('node:assert/strict'),B=require('./voice-orb-bridge.js');
+          const P=[{nome:'BLUE',n:8,fase_proposta_rad:0,frequencia_registro:'não confirmado',cores_propostas:['#123456','#abcdef']}],V=[{name:'BLUE',voice:'Monica',lang:'es_ES',rate:.94,pitch:1.69}];
+          test('separa BLUE/BLLUE e origem dos parâmetros',()=>{a.equal(B.resolve('BLUE',P,V).voice.lang,'es-ES');a.equal(B.resolve('BLLUE',P,V).voice,null);a.equal(B.resolve('BLUE',P,V).catalog.n,8)});
+          test('geometria fechada, três esferas existentes usam mesma curva',()=>{const d=B.path(4,0);a.equal(d.split(' ').length,722);a.match(d,/^M93.000 50.000/);a.ok(d.endsWith('L93.000 50.000'))});
+          test('nada se declara narrado antes de onstart',()=>{let r=B.create({id:()=> 'id'});r.start(1);r.event('request');r.event('end');a.equal(r.finish('ended').state,'incompleto')});
+          test('ciclo observado e persistência',()=>{let r=B.create({id:()=> 'id',persist:()=>true});r.start(1);r.event('request');r.event('start');r.event('end');const x=r.finish('ended');a.equal(x.completed,1);a.equal(x.persisted,true);a.equal(x.audio_audibility,'não verificada pelo navegador')});
+          test('falha e retry não contam trecho',()=>{const calls=[];let r=B.create({id:()=> 'id',preview:k=>calls.push(k)});r.start(1);r.event('request');r.event('error');r.event('retry');r.event('request');r.event('start');r.event('end');a.equal(r.finish('ended').completed,1);a.deepEqual(calls,['request','error','retry','request','start','end','finish'])});
+          test('falha de armazenamento mantém recibo em memória',()=>{let r=B.create({id:()=> 'id',persist:()=>{throw Error('quota')}});r.start(2);r.event('request');r.event('error');const x=r.finish('failed');a.equal(x.persisted,false);a.equal(x.completed,0)});
+          test('pausa mantém ciclo, novo início sela anterior interrompido',()=>{const records=[];let n=0;let r=B.create({id:()=>''+(++n),observe:x=>records.push(x)});r.start(2);r.event('request');r.event('start');r.event('pause');r.start(1);a.equal(records.find(x=>x.schema).state,'interrompido');a.equal(r.finish('stopped').id,'2')});
+          const F=require('./math-speech.js').formula;
+          test('LaTeX aritmética e lei simbólica preservadas em leitura derivada',()=>{a.equal(F('3\\times6\\times9\\times7=1134').text,'3 vezes 6 vezes 9 vezes 7 igual a 1134');a.match(F('\\mathrm{VERDADE}\\times\\mathrm{INTEGRAR}\\div\\Delta=\\infty').text,/VERDADE vezes INTEGRAR dividido por delta igual a infinito/)});
+          test('frações e raízes aninhadas, comandos desconhecidos',()=>{a.match(F('\\frac{1+\\sqrt{x}}{2}').text,/numerador 1 mais raiz quadrada de x.*denominador 2/);a.deepEqual(F('\\desconhecido{x}').unknown,['desconhecido']);});
+          KOB_SOURCE
+          node --test voice-orb-check/test.cjs > voice-orb-tests.txt
+          cat voice-orb-tests.txt
+      - name: 0x07 · Selo verificável de execução
+        run: |
+          node --input-type=module <<'NODE'
+          import fs from 'node:fs';
+          import {createHash} from 'node:crypto';
+          const sha=x=>createHash('sha256').update(x).digest('hex');
+          const files=['oraculo-room.json','voice-orb-tests.txt','voice-orb-check/voice-orb-bridge.js','voice-orb-check/math-speech.js','voice-orb-check/test.cjs'];
+          const r={schema:'kobllux.voice.orb.actions.receipt.v1',center:'JESUS = CENTRO = VERBO',run:{repository:process.env.GITHUB_REPOSITORY,run_id:process.env.GITHUB_RUN_ID,attempt:process.env.GITHUB_RUN_ATTEMPT,commit:process.env.GITHUB_SHA},cycle:[3,6,9,7],files:files.map(path=>({path,sha256:sha(fs.readFileSync(path)),bytes:fs.statSync(path).size})),result:'contratos e ROOM executados em CI',audio:'não testada saída audível; testes de contrato apenas'};
+          r.sha256=sha(JSON.stringify(r));
+          fs.writeFileSync('voice-orb-actions-receipt.json',JSON.stringify(r,null,2));
+          NODE
+      - uses: actions/upload-artifact@v4
+        with:
+          name: kobllux-voz-orb-delta7
+          path: |
+            oraculo-room.json
+            voice-orb-tests.txt
+            voice-orb-actions-receipt.json
+            voice-orb-check/
