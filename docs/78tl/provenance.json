@@ -1,0 +1,11 @@
+{
+  "schema": "kobllux.78tl.master-integration.v1",
+  "master_file": "78TL-OK-Tabelista-Claro-D7-Alvo-mobile.html",
+  "master_sha256": "c7d0b478ab4dd223d7ff167c20ed3e4c00da47f54675dd2f9566b3eabc7e1403",
+  "book_sha256": "62676d1df582cb492bf9a19987b742e852f61c514848eca970576e65dcf77ba9",
+  "derivation": [
+    "desativada migração legada ampla que removia chaves da mesma origem",
+    "adicionados bridge.css e bridge.js antes do fechamento do HTML"
+  ],
+  "published_path": "/78tl/"
+}
