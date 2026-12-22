@@ -11,10 +11,18 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 8
     steps:
-      - uses: actions/checkout@v4
-        with:
-          ref: main
-          persist-credentials: false
+      - name: Checkout SHA-256 do repositório
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          git init --object-format=sha256 .
+          git remote add origin "https://github.com/${GITHUB_REPOSITORY}.git"
+          git -c http.extraheader="AUTHORIZATION: basic $(printf 'x-access-token:%s' "$GH_TOKEN" | base64 -w0)" fetch --depth=1 origin refs/heads/main
+          git checkout --detach FETCH_HEAD
+          git rev-parse --show-object-format
+          git rev-parse HEAD
       - uses: actions/setup-node@v4
         with:
           node-version: '20'
